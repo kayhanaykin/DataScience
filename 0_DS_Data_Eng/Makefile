@@ -1,84 +1,70 @@
-py = python
-pr_h = printf '\n\n\033[1;36m=== %s ===\033[0m\n' '$(1)'
-pr_e = printf '\n\033[1;38;5;166m=== %s ===\033[0m\n' '$(1)'
-
 clear:
 	clear
 
-clean-pycache:
-	find . -type d -name '__pycache__' -prune -exec rm -rf {} +
+# ----------------------
 
-test00: clear
-	bash ex00/setup.sh
-
-test00-install_check:
-	psql --version
-
-test00-serverup_check:
-	systemctl status postgresql
-
-test00-userlist_check:
+0-check: clear
 	sudo -u postgres psql -c '\du'
-
-test00-datatablelist_check:
 	sudo -u postgres psql -l
 
-test00-deleteuser:
-	sudo -u postgres dropuser kaykin
+0-install: clear
+	bash ex00/setup.sh
+	$(MAKE) 0-check
 
-test01: clear
-	@$(call pr_h, STANDART TEST)
-	PYTHONPATH=. $(py) tester/ex01tester.py
+0-delete: clear
+	-sudo -u postgres dropdb piscineds
+	-sudo -u postgres dropuser kaykin
+	$(MAKE) 0-check
 
-test02: clear
-	@$(call pr_h, STANDART TEST)
-	PYTHONPATH=. $(py) tester/ex02tester.py
+0-evotest:
+	psql -U kaykin -d piscineds -h localhost -W
+# 	mysecretpassword
 
-test03: clear
-	@$(call pr_h, STANDART TEST)
-	PYTHONPATH=. $(py) tester/ex03tester.py
-	@$(call pr_e, TRY TO INITILIZE WITH ID)
-	$(py) -c "from ex03.new_student import Student; student = Student(name = 'Edward', surname = 'agle', id = 'toto'); print(student)"
+# -----------------------
 
-install: clear
-	pip install pillow numpy pathlib flake8 pandas matplotlib 
+1-copy:
+	bash ex01/copy_files.sh
 
-create:
-	rm -rf .venv
-	python -m venv .venv
+1-delete:
+	rm -rf /media/sf_VM_Shared_Folder/subject /media/sf_VM_Shared_Folder/temp
 
-# activate:
-# 	source .venv/bin/activate
-#   source .venv/Scripts/activate
+# -----------------------
 
-# deactivate:
-# 	source .deactivate
+3-create: clear
+	psql -d piscineds -f ex03/table.sql
 
-norm: clear
-	flake8 ex00/statistics.py \
-	ex01/in_out.py \
-	ex02/callLimit.py \
-	ex03/new_student.py
+3-check: clear
+	@sudo -u postgres psql -d piscineds -c '\dt'
+	@head -n 5 /media/sf_VM_Shared_Folder/temp/data_2022_oct.csv
+	@sudo -u postgres psql -d piscineds -c 'SELECT * FROM data_2022_oct ORDER BY event_time LIMIT 4;'
+	@sudo -u postgres psql -d piscineds -c '\d data_2022_oct'
 
-.ONESHELL:
-fix-index:
-	@root=$$(git rev-parse --show-toplevel) || exit 1
-	@stamp=$$(date +%Y%m%d-%H%M%S)
-	@gitdir="$$root/.git"
-	@backup="$$gitdir/recovery-$$stamp"
-	@if [ -e "$$gitdir/index.lock" ]; then echo "Git index is locked: $$gitdir/index.lock"; exit 1; fi
-	@mkdir -p "$$backup"
-	@cp -a "$$gitdir/objects" "$$backup/objects" 2>/dev/null || true
-	@cp -a "$$gitdir/refs" "$$backup/refs" 2>/dev/null || true
-	@[ ! -f "$$gitdir/index" ] || cp -p "$$gitdir/index" "$$backup/index" 2>/dev/null || true
-	@find "$$gitdir/objects" -type f -size 0 -delete 2>/dev/null || true
-	@find "$$gitdir/refs" -type f -size 0 -delete 2>/dev/null || true
-	@for file in "$$gitdir/refs/heads/master" "$$gitdir/refs/remotes/origin/master" "$$gitdir/refs/remotes/origin/HEAD"; do if [ -f "$$file" ]; then value=$$(cat "$$file" 2>/dev/null); case "$$value" in *[!0]*) ;; *) rm -f "$$file";; esac; fi; done
-	@if ! git -C "$$root" status >/dev/null 2>&1; then rm -f "$$gitdir/index"; fi
-	@git -C "$$root" fetch origin --prune
-	@if git -C "$$root" rev-parse --verify origin/master >/dev/null 2>&1; then git -C "$$root" symbolic-ref HEAD refs/heads/master; git -C "$$root" update-ref refs/heads/master refs/remotes/origin/master; git -C "$$root" reset --mixed HEAD; fi
-	@git -C "$$root" status --short | head -40
-	@echo "Recovery backup: $$backup"
+3-delete:
+	sudo -u postgres psql -d piscineds -c 'DROP TABLE data_2022_oct;'
+
+# -----------------------
+
+4-check: clear
+	sudo -u postgres psql -d piscineds -c '\dt'
+
+4-create: clear
+	bash ex04/automatic_table.sh
+
+4-delete:
+	sudo -u postgres psql -d piscineds -c 'DROP TABLE data_2022_dec;'
+	sudo -u postgres psql -d piscineds -c 'DROP TABLE data_2022_nov;'
+	sudo -u postgres psql -d piscineds -c 'DROP TABLE data_2022_oct;'
+	sudo -u postgres psql -d piscineds -c 'DROP TABLE data_2023_jan;'
+
+# -----------------------
+
+5-check: clear
+	sudo -u postgres psql -d piscineds -c '\dt'
+	@sudo -u postgres psql -d piscineds -c 'SELECT * FROM items LIMIT 20;'
+
+5-create: clear
+	psql -d piscineds -f ex05/items_table.sql
+
 
 # git clone your-project temp-copy
 # cd temp-copy
