@@ -65,6 +65,8 @@ clear:
 5-create: clear
 	sudo -u postgres psql -d piscineds -f ex05/items_table.sql
 
+5-delete:
+	sudo -u postgres psql -d piscineds -c 'items;'
 
 # git clone your-project temp-copy
 # cd temp-copy

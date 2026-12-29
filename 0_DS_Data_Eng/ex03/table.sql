@@ -1,3 +1,4 @@
+SET ROLE kaykin;
 CREATE TABLE data_2022_oct (
     event_time    TIMESTAMPTZ,
     event_type    VARCHAR(50),

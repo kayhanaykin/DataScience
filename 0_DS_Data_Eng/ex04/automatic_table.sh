@@ -4,6 +4,7 @@ for file in ./subject/customer/*.csv; do
     table=$(basename "$file" .csv)
 
     sudo -u postgres psql -d piscineds \
+        -c "SET ROLE kaykin" \
         -c "CREATE TABLE \"$table\" (
                 event_time TIMESTAMPTZ,
                 event_type VARCHAR(50),

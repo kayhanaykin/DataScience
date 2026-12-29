@@ -1,3 +1,4 @@
+SET ROLE kaykin;
 CREATE TABLE items (
     product_id    INTEGER,
     category_id   BIGINT,
