@@ -5,4 +5,4 @@ CREATE TABLE items (
     brand         VARCHAR(50)
 );
 
-\copy items FROM '/media/sf_VM_Shared_Folder/subject/item/item.csv' WITH (FORMAT csv, HEADER true)
+\copy items FROM './subject/item/item.csv' WITH (FORMAT csv, HEADER true)

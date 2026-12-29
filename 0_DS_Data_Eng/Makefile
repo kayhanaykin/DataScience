@@ -31,11 +31,11 @@ clear:
 # -----------------------
 
 3-create: clear
-	psql -d piscineds -f ex03/table.sql
+	sudo -u postgres psql -d piscineds -f ex03/table.sql
 
 3-check: clear
 	@sudo -u postgres psql -d piscineds -c '\dt'
-	@head -n 5 /media/sf_VM_Shared_Folder/temp/data_2022_oct.csv
+	@head -n 5 ./subject/customer/data_2022_oct.csv
 	@sudo -u postgres psql -d piscineds -c 'SELECT * FROM data_2022_oct ORDER BY event_time LIMIT 4;'
 	@sudo -u postgres psql -d piscineds -c '\d data_2022_oct'
 
@@ -63,7 +63,7 @@ clear:
 	@sudo -u postgres psql -d piscineds -c 'SELECT * FROM items LIMIT 20;'
 
 5-create: clear
-	psql -d piscineds -f ex05/items_table.sql
+	sudo -u postgres psql -d piscineds -f ex05/items_table.sql
 
 
 # git clone your-project temp-copy

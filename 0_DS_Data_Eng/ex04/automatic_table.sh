@@ -1,9 +1,9 @@
-for file in /media/sf_VM_Shared_Folder/subject/customer/*.csv; do
+for file in ./subject/customer/*.csv; do
     [ -f "$file" ] || continue
 
     table=$(basename "$file" .csv)
 
-    psql -d piscineds \
+    sudo -u postgres psql -d piscineds \
         -c "CREATE TABLE \"$table\" (
                 event_time TIMESTAMPTZ,
                 event_type VARCHAR(50),

@@ -7,6 +7,6 @@ CREATE TABLE data_2022_oct (
     user_session  UUID
 );
 
-\copy data_2022_oct FROM '/media/sf_VM_Shared_Folder/subject/customer/data_2022_oct.csv' WITH (FORMAT csv, HEADER true)
+\copy data_2022_oct FROM './subject/customer/data_2022_oct.csv' WITH (FORMAT csv, HEADER true)
 
 ALTER DATABASE piscineds SET timezone TO 'UTC';
